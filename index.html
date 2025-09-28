@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDP Interaktif: Pembiasan Cahaya & Indeks Biasan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .comic-font {
+            font-family: 'Comic Neue', cursive;
+        }
+        /* Style untuk Tab yang aktif */
+        .tab-active {
+            background-color: #fbcfe8; /* pink-200 */
+            color: #be185d; /* pink-700 */
+            border-bottom: 2px solid #be185d;
+        }
+        /* Sembunyikan content section secara default */
+        .content-section {
+            display: none;
+        }
+        /* Tunjukkan content section yang pertama (nota) secara default */
+        #nota {
+            display: block;
+        }
+        /* Animasi untuk confetti */
+        @keyframes fall {
+            0% { transform: translateY(-100px) rotateZ(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotateZ(720deg); opacity: 0; }
+        }
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            animation: fall 5s linear forwards;
+        }
+        /* Sembunyikan elemen yang tidak perlu semasa mencetak sijil */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #certificate-section, #certificate-section * {
+                visibility: visible;
+            }
+            #certificate-section {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                height: 100%;
+            }
+        }
+        /* Styling untuk Game Drag & Drop */
+        .drop-zone {
+            min-height: 80px;
+            border: 3px dashed #cbd5e1;
+            transition: background-color 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .draggable {
+            cursor: grab;
+            user-select: none;
+            transition: transform 0.2s;
+        }
+        .draggable.dragging {
+            opacity: 0.5;
+            transform: scale(1.1);
+            cursor: grabbing;
+        }
+        .drop-zone.drag-over {
+            background-color: #fecdd3; /* bg-rose-200 */
+            border-color: #fb7185; /* border-rose-400 */
+        }
+        .drop-zone.correct {
+            border-style: solid;
+            border-color: #4ade80; /* border-green-400 */
+            background-color: #dcfce7; /* bg-green-100 */
+        }
+        .draggable.dropped {
+            cursor: default;
+        }
+
+    </style>
+</head>
+<body class="bg-blue-50 text-gray-800">
+
+    <div id="confetti-container" class="fixed top-0 left-0 w-full h-full pointer-events-none z-50 overflow-hidden"></div>
+
+    <div class="container mx-auto p-4 md:p-8 max-w-7xl">
+        <!-- Header -->
+        <header class="text-center mb-8 p-6 bg-gradient-to-r from-blue-200 to-pink-200 rounded-xl shadow-lg">
+            <h1 class="text-3xl md:text-5xl font-bold text-blue-800 comic-font">Fizik Menjadi Mudah!</h1>
+            <p class="text-lg md:text-xl text-pink-700 mt-2">Jom Terokai Dunia Pembiasan Cahaya & Indeks Biasan</p>
+        </header>
+
+        <!-- Navigasi Tab -->
+        <div class="flex flex-wrap justify-center border-b-2 border-blue-200 mb-8">
+            <button class="tab-button py-3 px-6 text-lg font-semibold text-blue-700 hover:bg-blue-100 rounded-t-lg transition-colors duration-300 tab-active" onclick="showTab('nota')">Nota Komik</button>
+            <button class="tab-button py-3 px-6 text-lg font-semibold text-blue-700 hover:bg-blue-100 rounded-t-lg transition-colors duration-300" onclick="showTab('simulasi')">Simulasi</button>
+            <button class="tab-button py-3 px-6 text-lg font-semibold text-blue-700 hover:bg-blue-100 rounded-t-lg transition-colors duration-300" onclick="showTab('video')">Video</button>
+            <button class="tab-button py-3 px-6 text-lg font-semibold text-blue-700 hover:bg-blue-100 rounded-t-lg transition-colors duration-300" onclick="showTab('gamifikasi')">Gamifikasi</button>
+            <button class="tab-button py-3 px-6 text-lg font-semibold text-blue-700 hover:bg-blue-100 rounded-t-lg transition-colors duration-300" onclick="showTab('latihan')">Latihan</button>
+            <button class="tab-button py-3 px-6 text-lg font-semibold text-blue-700 hover:bg-blue-100 rounded-t-lg transition-colors duration-300" onclick="showTab('ranking')">Ranking</button>
+        </div>
+
+        <!-- Content Sections -->
+        <main>
+            <!-- 1. Nota Komik -->
+            <section id="nota" class="content-section bg-white p-6 rounded-lg shadow-md">
+                <h2 class="text-2xl font-bold text-pink-600 mb-6 text-center comic-font">Mari Selami Dunia Pembiasan Cahaya!</h2>
+                
+                <!-- Pengenalan -->
+                <div class="flex flex-col md:flex-row items-center gap-6 mb-12 bg-blue-50 p-6 rounded-lg border-2 border-blue-200">
+                    <div class="w-full md:w-1/3 rounded-lg shadow-md overflow-hidden bg-white flex items-center justify-center p-4">
+                        <img src="https://i.postimg.cc/3NtjfqRF/sudu-bengkok.png" alt="Sudu kelihatan bengkok dalam gelas air" class="max-h-60">
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-blue-800 mb-2 comic-font">Kenapa Sudu Nampak Bengkok?</h3>
+                        <p class="text-lg">Perhatikan rajah di sebelah. Anda pernah lihat sudu kelihatan 'patah' di dalam segelas air? Ini adalah contoh klasik <b class="text-pink-600">pembiasan cahaya</b>.</p>
+                        <p class="mt-2">Pembiasan cahaya ialah <b class="text-blue-700">pembengkokan atau perubahan arah perambatan cahaya</b> apabila ia bergerak dari satu medium ke medium lain yang mempunyai <b class="text-blue-700">ketumpatan optik</b> yang berbeza. Ini berlaku kerana <b class="text-pink-600">laju cahaya berubah</b> apabila memasuki medium baru.</p>
+                    </div>
+                </div>
+
+                <!-- Istilah Penting -->
+                <h3 class="text-xl font-bold text-pink-600 mb-4 text-center comic-font">Kenali Istilah-istilah Penting</h3>
+                <div class="flex flex-col md:flex-row items-center gap-6 mb-12 bg-pink-50 p-6 rounded-lg border-2 border-pink-200">
+                     <div class="md:w-1/2">
+                        <ul class="space-y-3 text-lg">
+                            <li><b>Sinar Tuju (Incident Ray):</b> Sinar cahaya yang menuju ke sempadan dua medium.</li>
+                            <li><b>Sinar Biasan (Refracted Ray):</b> Sinar cahaya yang telah terbias selepas melepasi sempadan.</li>
+                            <li><b>Garis Normal (Normal Line):</b> Garis yang berserenjang (90°) dengan permukaan sempadan.</li>
+                            <li><b>Sudut Tuju (i):</b> Sudut di antara sinar tuju dengan garis normal.</li>
+                            <li><b>Sudut Biasan (r):</b> Sudut di antara sinar biasan dengan garis normal.</li>
+                        </ul>
+                    </div>
+                    <div class="w-full md:w-1/2 rounded-lg shadow-md border-2 border-pink-300 overflow-hidden">
+                       <img src="https://i.postimg.cc/hvngZCYk/FAST.jpg" alt="Rajah Sinar Pembiasan Cahaya dan akronim FAST">
+                    </div>
+                </div>
+
+                <!-- Dua Aturan Utama -->
+                <h3 class="text-xl font-bold text-pink-600 mb-4 text-center comic-font">Dua Aturan Utama Arah Pembiasan</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+                    <!-- Aturan 1 -->
+                    <div class="bg-blue-50 p-6 rounded-lg border-2 border-blue-300 text-center">
+                        <h4 class="font-bold text-lg text-blue-800 mb-2">Kurang Tumpat ➡️ Lebih Tumpat</h4>
+                        <p class="mb-4">(Contoh: Udara ke Air)</p>
+                        <div class="w-full rounded-lg shadow-md mb-4 border-2 border-blue-400 overflow-hidden">
+                           <img src="https://i.postimg.cc/rm3RdLDk/kurang-tumpat-ke-lebih-tumpat.jpg" alt="Sinar cahaya dari udara ke air terbias mendekati normal">
+                        </div>
+                        <p class="text-lg">Laju cahaya berkurang. Sinar cahaya akan <b class="text-blue-700">terbias mendekati garis normal</b>. Oleh itu, <b>sudut tuju (i) > sudut biasan (r)</b>.</p>
+                    </div>
+                    <!-- Aturan 2 -->
+                    <div class="bg-pink-50 p-6 rounded-lg border-2 border-pink-300 text-center">
+                         <h4 class="font-bold text-lg text-pink-700 mb-2">Lebih Tumpat ➡️ Kurang Tumpat</h4>
+                        <p class="mb-4">(Contoh: Kaca ke Udara)</p>
+                        <div class="w-full rounded-lg shadow-md mb-4 border-2 border-pink-400 overflow-hidden">
+                            <img src="https://i.postimg.cc/gkPr1sRk/lebih-tumpat-ke-kurang-tumpat.jpg" alt="Sinar cahaya dari kaca ke udara terbias menjauhi normal">
+                        </div>
+                        <p class="text-lg">Laju cahaya bertambah. Sinar cahaya akan <b class="text-pink-600">terbias menjauhi garis normal</b>. Oleh itu, <b>sudut biasan (r) > sudut tuju (i)</b>.</p>
+                    </div>
+                </div>
+
+                <!-- Indeks Biasan & Hukum Snell -->
+                 <h3 class="text-xl font-bold text-pink-600 mb-4 text-center comic-font">Indeks Biasan (n) & Hukum Snell</h3>
+                 <div class="bg-gray-100 p-6 rounded-lg border-2 border-gray-300 mb-12">
+                    <p class="text-lg mb-4"><b>Indeks biasan (n)</b> ialah ukuran darjah pembengkokan cahaya oleh sesuatu medium. Ia juga menunjukkan betapa 'perlahan' cahaya bergerak dalam medium itu berbanding dalam vakum. Ia tiada unit dan nilainya sentiasa ≥ 1.</p>
+                    <div class="bg-white p-4 rounded-md shadow-inner grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="text-center p-2">
+                             <p class="text-lg font-semibold">Definisi Asas:</p>
+                             <p class="text-2xl font-bold text-blue-700 my-3 bg-blue-50 p-2 rounded">n = c / v</p>
+                             <p class="text-md"><b>c</b> = laju cahaya dalam vakum (3.0 x 10⁸ m s⁻¹)</p>
+                             <p class="text-md"><b>v</b> = laju cahaya dalam medium</p>
+                        </div>
+                        <div class="text-center p-2">
+                            <p class="text-lg font-semibold">Hukum Snell (Hubungan Sudut):</p>
+                            <p class="text-2xl font-bold text-pink-600 my-3 bg-pink-50 p-2 rounded">n₁ sin θ₁ = n₂ sin θ₂</p>
+                            <p class="text-md">Di mana medium 1 mempunyai sudut θ₁ dan medium 2 mempunyai sudut θ₂.</p>
+                        </div>
+                    </div>
+                 </div>
+
+            </section>
+            <!-- 2. Simulasi -->
+            <section id="simulasi" class="content-section bg-white p-6 rounded-lg shadow-md">
+                <h2 class="text-2xl font-bold text-pink-600 mb-6 text-center comic-font">Jom Uji Kaji Pembiasan Cahaya!</h2>
+                
+                <div class="mb-8 p-6 bg-yellow-100 border-2 border-yellow-300 rounded-lg">
+                    <h3 class="text-xl font-bold text-yellow-800 mb-4 text-center comic-font">Nota Rujukan Pantas</h3>
+                    <div class="flex justify-center">
+                       <img src="https://i.postimg.cc/MH5fKjJ8/pembiasan-cahaya-orig.png" alt="Rajah Sinar Pembiasan Cahaya Udara ke Air" class="w-full max-w-2xl rounded-lg shadow-md border-2 border-yellow-400">
+                    </div>
+                    <p class="text-center mt-4 text-gray-700 italic">Gunakan akronim <b class="text-pink-600">F.A.S.T</b> (<b>F</b>aster <b>A</b>way, <b>S</b>low <b>T</b>owards) untuk ingat arah pembiasan dengan mudah!</p>
+                </div>
+
+                <div class="flex flex-col md:flex-row gap-8 items-center justify-center">
+                    <!-- Kawalan -->
+                    <div class="w-full md:w-1/3 bg-blue-50 p-6 rounded-lg border-2 border-blue-200">
+                        <h3 class="font-bold text-lg text-blue-800 mb-4">Panel Kawalan</h3>
+                        <!-- Kawalan Sudut Tuju -->
+                        <div class="mb-4">
+                            <label for="angle-slider" class="block font-semibold mb-2">Sudut Tuju (i): <span id="angle-value" class="font-bold text-pink-600">45°</span></label>
+                            <input type="range" id="angle-slider" min="0" max="89" value="45" class="w-full h-2 bg-pink-200 rounded-lg appearance-none cursor-pointer">
+                        </div>
+                        <!-- Kawalan Medium 1 -->
+                        <div class="mb-4">
+                            <label for="medium1" class="block font-semibold mb-2">Medium 1 (n₁)</label>
+                            <select id="medium1" class="w-full p-2 border border-blue-300 rounded-md">
+                                <option value="1.00">Udara (n=1.00)</option>
+                                <option value="1.33">Air (n=1.33)</option>
+                                <option value="1.52">Kaca (n=1.52)</option>
+                            </select>
+                        </div>
+                        <!-- Kawalan Medium 2 -->
+                        <div class="mb-4">
+                            <label for="medium2" class="block font-semibold mb-2">Medium 2 (n₂)</label>
+                            <select id="medium2" class="w-full p-2 border-blue-300 rounded-md">
+                                <option value="1.33">Air (n=1.33)</option>
+                                <option value="1.00">Udara (n=1.00)</option>
+                                <option value="1.52">Kaca (n=1.52)</option>
+                            </select>
+                        </div>
+                        <!-- Paparan Info -->
+                        <div class="mt-6 bg-white p-4 rounded-lg shadow-inner">
+                             <p>Sudut Biasan (r): <b id="refraction-angle" class="text-pink-600">--°</b></p>
+                             <p class="mt-2 text-red-600 font-bold hidden" id="tir-warning">PANTULAN DALAM PENUH BERLAKU!</p>
+                        </div>
+                    </div>
+                    <!-- Canvas Simulasi -->
+                    <div class="w-full md:w-2/3">
+                        <h3 class="font-bold text-lg text-pink-700 mb-2 text-center comic-font">Rajah Sinar Interaktif</h3>
+                        <canvas id="simulation-canvas" class="bg-gray-50 rounded-lg border-2 border-gray-300 w-full"></canvas>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- 3. Video -->
+            <section id="video" class="content-section bg-white p-6 rounded-lg shadow-md">
+                <h2 class="text-2xl font-bold text-pink-600 mb-6 text-center comic-font">Rujukan Video Pembelajaran</h2>
+                <p class="text-center text-gray-600 mb-8">Tonton video penerangan oleh Cikgu Dzul Fikri untuk pemahaman yang lebih mendalam.</p>
+                <div class="max-w-4xl mx-auto aspect-video">
+                     <iframe class="w-full h-full rounded-lg shadow-lg" src="https://www.youtube.com/embed/XxMahyPTME4?si=xO4MaOXYCFGtwfYp" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                </div>
+            </section>
+            
+            <!-- BAHAGIAN BARU: Gamifikasi -->
+            <section id="gamifikasi" class="content-section bg-white p-6 rounded-lg shadow-md">
+                <h2 class="text-2xl font-bold text-pink-600 mb-2 text-center comic-font">Kenali Indeks Biasan!</h2>
+                <p class="text-center text-gray-600 mb-8">Tarik dan padankan formula yang betul ke dalam petak di bawah rajah.</p>
+
+                <!-- Kawasan Permainan -->
+                <div id="game-board" class="space-y-12">
+                    <!-- Barisan Emoji & Petak Jawapan -->
+                    <div id="drop-zones-container" class="grid grid-cols-2 md:grid-cols-5 gap-4 md:gap-6 text-center">
+                        <!-- Akan dijana oleh JS -->
+                    </div>
+
+                    <!-- Barisan Pilihan Formula -->
+                    <div id="draggable-items-container" class="bg-blue-50 p-6 rounded-lg border-2 border-blue-200 flex flex-wrap justify-center items-center gap-4">
+                        <!-- Akan dijana oleh JS -->
+                    </div>
+                </div>
+                
+                <!-- Kawasan Trivia/Maklum Balas -->
+                <div id="feedback-area" class="mt-8 text-center min-h-[100px] flex items-center justify-center p-4">
+                     <p id="feedback-text" class="text-xl font-semibold text-blue-800"></p>
+                </div>
+                 <!-- Butang Reset -->
+                <div id="reset-game-container" class="text-center mt-4">
+                     <button id="reset-game-btn" class="bg-pink-500 text-white font-bold py-2 px-6 rounded-full hover:bg-pink-600 transition-transform transform hover:scale-105 comic-font text-lg hidden">Main Semula!</button>
+                </div>
+            </section>
+
+            <!-- 5. Latihan -->
+            <section id="latihan" class="content-section bg-white p-6 rounded-lg shadow-md">
+                <div id="quiz-container">
+                    <h2 class="text-2xl font-bold text-pink-600 mb-2 text-center comic-font">Uji Kefahaman Anda!</h2>
+                    <p class="text-center mb-6 text-gray-600">Jawab 10 soalan untuk dapatkan sijil penghargaan!</p>
+                    
+                    <div id="quiz-start" class="text-center">
+                        <label for="student-name" class="block font-semibold mb-2">Sila masukkan nama anda:</label>
+                        <input type="text" id="student-name" placeholder="Contoh: Adi bin Ahmad" class="text-center p-2 border border-blue-300 rounded-md mb-4 w-full max-w-sm">
+                        <button id="start-quiz-btn" class="bg-pink-500 text-white font-bold py-3 px-8 rounded-full hover:bg-pink-600 transition-transform transform hover:scale-105 comic-font text-xl">Mula Jawab!</button>
+                        <p id="name-error" class="text-red-500 mt-2 hidden">Sila masukkan nama anda untuk mula.</p>
+                    </div>
+                    
+                    <div id="quiz-box" class="hidden">
+                        <div class="flex justify-between items-center mb-4">
+                            <p class="text-lg font-semibold text-blue-700">Soalan <span id="question-number">1</span> dari 10</p>
+                            <div class="w-full bg-gray-200 rounded-full h-2.5 mx-4">
+                                <div id="progress-bar" class="bg-pink-500 h-2.5 rounded-full" style="width: 10%"></div>
+                            </div>
+                        </div>
+                        <div class="bg-blue-50 p-6 rounded-lg border-2 border-blue-200">
+                            <p id="question-text" class="text-xl font-semibold mb-6"></p>
+                            <div id="options-container" class="space-y-3">
+                                <!-- Pilihan Jawapan akan dimasukkan di sini oleh JS -->
+                            </div>
+                        </div>
+                        <div class="text-center mt-6">
+                            <button id="next-btn" class="bg-blue-500 text-white font-bold py-3 px-12 rounded-full hover:bg-blue-600 transition-transform transform hover:scale-105 comic-font text-xl">Seterusnya</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="result-container" class="hidden text-center">
+                     <h2 class="text-3xl font-bold text-pink-600 mb-4 comic-font">Keputusan Anda</h2>
+                     <p class="text-2xl mb-2">Skor: <span id="score" class="font-bold text-blue-700"></span></p>
+                     <p class="text-lg mb-6" id="result-message"></p>
+                     <div id="certificate-link" class="hidden">
+                         <p class="mb-4">Tahniah! Anda layak menerima sijil penghargaan!</p>
+                         <button id="view-certificate-btn" class="bg-green-500 text-white font-bold py-3 px-8 rounded-full hover:bg-green-600 comic-font text-xl">Lihat Sijil</button>
+                     </div>
+                     <button id="retry-btn" class="bg-gray-500 text-white font-bold py-3 px-8 rounded-full hover:bg-gray-600 mt-4 comic-font text-xl">Jawab Semula</button>
+                </div>
+            </section>
+
+             <!-- 6. Ranking -->
+            <section id="ranking" class="content-section bg-white p-6 rounded-lg shadow-md">
+                <h2 class="text-2xl font-bold text-pink-600 mb-6 text-center comic-font">Papan Markah Tertinggi</h2>
+                <div class="max-w-2xl mx-auto">
+                    <div class="bg-blue-50 p-4 rounded-lg border-2 border-blue-200">
+                        <table class="w-full text-left">
+                            <thead class="border-b-2 border-blue-300">
+                                <tr>
+                                    <th class="p-3 text-lg font-bold text-blue-800">#</th>
+                                    <th class="p-3 text-lg font-bold text-blue-800">Nama</th>
+                                    <th class="p-3 text-lg font-bold text-blue-800">Skor</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ranking-table">
+                                <!-- Data ranking akan dimasukkan di sini oleh JS -->
+                            </tbody>
+                        </table>
+                        <div id="no-ranking" class="text-center p-8 text-gray-500">
+                            <p>Tiada data lagi. Jadilah yang pertama menjawab kuiz!</p>
+                        </div>
+                    </div>
+                     <div class="text-center mt-6">
+                        <button id="clear-ranking-btn" class="bg-red-500 text-white font-bold py-2 px-6 rounded-full hover:bg-red-600 text-sm">Padam Semua Rekod</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+    </div>
+
+    <!-- Modal Sijil (tersembunyi) -->
+    <div id="certificate-modal" class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center p-4 z-40 hidden">
+        <div class="bg-white p-4 sm:p-8 rounded-lg shadow-2xl max-w-4xl w-full relative">
+            <button id="close-certificate-btn" class="absolute top-2 right-4 text-3xl font-bold text-gray-500 hover:text-red-500">&times;</button>
+            <div id="certificate-section" class="border-8 border-blue-300 p-4 sm:p-8 bg-gradient-to-br from-blue-50 to-pink-50">
+                <div class="text-center border-4 border-pink-300 p-6">
+                    <h1 class="text-2xl sm:text-4xl font-bold text-blue-800 comic-font">Sijil Penghargaan</h1>
+                    <p class="my-4 text-lg">Dengan ini, dianugerahkan kepada:</p>
+                    <p id="cert-student-name" class="text-3xl sm:text-5xl font-bold text-pink-600 my-8 comic-font tracking-wider"></p>
+                    <p class="my-4 text-lg">kerana telah berjaya menjawab Kuiz Pembiasan Cahaya dengan cemerlang!</p>
+                    <p class="mt-8 text-xl font-semibold text-blue-700">Skor Dicapai: <span id="cert-score"></span></p>
+                    <div class="mt-12 flex justify-between items-center">
+                        <div>
+                            <p class="font-bold">Guru Cemerlang Fizik</p>
+                            <p class="text-sm">(Bahan PDP Interaktif)</p>
+                        </div>
+                        <div>
+                            <p class="font-bold" id="cert-date"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center mt-6">
+                <button id="print-certificate-btn" class="bg-blue-500 text-white font-bold py-2 px-6 rounded-full hover:bg-blue-600">Cetak Sijil</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- Logik Navigasi Tab ---
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const contentSections = document.querySelectorAll('.content-section');
+
+            window.showTab = (tabId) => {
+                contentSections.forEach(section => {
+                    section.style.display = 'none';
+                });
+                tabButtons.forEach(button => {
+                    button.classList.remove('tab-active');
+                });
+
+                document.getElementById(tabId).style.display = 'block';
+                const activeButton = Array.from(tabButtons).find(button => button.getAttribute('onclick') === `showTab('${tabId}')`);
+                activeButton.classList.add('tab-active');
+                
+                if (tabId === 'ranking') {
+                    loadRanking();
+                }
+                if (tabId === 'simulasi') {
+                    resizeCanvas();
+                }
+                if (tabId === 'gamifikasi') {
+                    setupGame();
+                }
+            }
+
+            // --- Logik Simulasi ---
+            const canvas = document.getElementById('simulation-canvas');
+            const ctx = canvas.getContext('2d');
+            const angleSlider = document.getElementById('angle-slider');
+            const angleValue = document.getElementById('angle-value');
+            const medium1Select = document.getElementById('medium1');
+            const medium2Select = document.getElementById('medium2');
+            const refractionAngleDisplay = document.getElementById('refraction-angle');
+            const tirWarning = document.getElementById('tir-warning');
+
+            const resizeCanvas = () => {
+                const containerWidth = canvas.parentElement.clientWidth;
+                if(containerWidth > 0) {
+                    canvas.width = containerWidth;
+                    canvas.height = containerWidth * 0.75; // Maintain aspect ratio
+                    drawSimulation();
+                }
+            };
+
+            const drawSimulation = () => {
+                const width = canvas.width;
+                const height = canvas.height;
+                const midY = height / 2;
+                const midX = width / 2;
+
+                const i_deg = parseFloat(angleSlider.value);
+                const i_rad = i_deg * Math.PI / 180;
+                const n1 = parseFloat(medium1Select.value);
+                const n2 = parseFloat(medium2Select.value);
+
+                ctx.clearRect(0, 0, width, height);
+                
+                // Lukis nama medium
+                ctx.fillStyle = 'rgba(191, 219, 254, 0.5)'; // blue-200 with opacity
+                ctx.fillRect(0, 0, width, midY);
+                ctx.fillStyle = 'rgba(249, 168, 212, 0.5)'; // pink-300 with opacity
+                ctx.fillRect(0, midY, width, height);
+
+                ctx.fillStyle = '#1e3a8a'; // blue-900
+                ctx.font = 'bold 16px Inter';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Medium 1 (n₁ = ${n1})`, 10, 30);
+                
+                ctx.fillStyle = '#831843'; // pink-900
+                ctx.fillText(`Medium 2 (n₂ = ${n2})`, 10, midY + 30);
+
+
+                // Lukis garis sempadan
+                ctx.beginPath();
+                ctx.moveTo(0, midY);
+                ctx.lineTo(width, midY);
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                // Lukis garis normal
+                ctx.beginPath();
+                ctx.setLineDash([5, 5]);
+                ctx.moveTo(midX, 0);
+                ctx.lineTo(midX, height);
+                ctx.strokeStyle = 'rgba(0,0,0,0.5)';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Lukis sinar tuju (incident ray)
+                const lineLength = midX;
+                const endX_i = midX - lineLength * Math.sin(i_rad);
+                const endY_i = midY - lineLength * Math.cos(i_rad);
+                ctx.beginPath();
+                ctx.moveTo(endX_i, endY_i);
+                ctx.lineTo(midX, midY);
+                ctx.strokeStyle = '#f59e0b'; // amber-500
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                // Kira sudut biasan (refraction angle) - Hukum Snell
+                const sin_r = (n1 / n2) * Math.sin(i_rad);
+                
+                tirWarning.classList.add('hidden');
+                refractionAngleDisplay.parentElement.classList.remove('hidden');
+
+                if (sin_r > 1) { // Pantulan Dalam Penuh (Total Internal Reflection)
+                    refractionAngleDisplay.textContent = '--°';
+                    refractionAngleDisplay.parentElement.classList.add('hidden');
+                    tirWarning.classList.remove('hidden');
+                    
+                    const endX_r_tir = midX - lineLength * Math.sin(i_rad);
+                    const endY_r_tir = midY + lineLength * Math.cos(i_rad);
+                    ctx.beginPath();
+                    ctx.moveTo(midX, midY);
+                    ctx.lineTo(endX_r_tir, endY_r_tir);
+                    ctx.strokeStyle = '#f59e0b';
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+
+                } else {
+                    const r_rad = Math.asin(sin_r);
+                    const r_deg = r_rad * 180 / Math.PI;
+                    refractionAngleDisplay.textContent = `${r_deg.toFixed(2)}°`;
+
+                    const endX_r = midX + lineLength * Math.sin(r_rad);
+                    const endY_r = midY + lineLength * Math.cos(r_rad);
+                    ctx.beginPath();
+                    ctx.moveTo(midX, midY);
+                    ctx.lineTo(endX_r, endY_r);
+                    ctx.strokeStyle = '#f59e0b';
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+                }
+            };
+            
+            angleSlider.addEventListener('input', () => {
+                angleValue.textContent = `${angleSlider.value}°`;
+                drawSimulation();
+            });
+            medium1Select.addEventListener('change', drawSimulation);
+            medium2Select.addEventListener('change', drawSimulation);
+
+            window.addEventListener('resize', resizeCanvas);
+            // Panggil sekali untuk saiz awal
+            setTimeout(resizeCanvas, 100);
+            
+            
+            // --- Logik Game Gamifikasi ---
+            const gameData = [
+                { id: 'snell', image: 'https://i.postimg.cc/Pf8n1kCL/rajah-3.jpg', formula: 'n₁ sin θ₁ = n₂ sin θ₂', trivia: 'Hukum ini dinamakan sempena ahli astronomi Belanda, Willebrord Snellius!' },
+                { id: 'speed', image: 'https://i.postimg.cc/V51hcpBf/rajah-2.jpg', formula: 'n = c / v', trivia: "'c' ialah kelajuan terpantas di alam semesta, kira-kira 300,000 km sesaat!" },
+                { id: 'critical', image: 'https://i.postimg.cc/L4ZFjMJg/rajah-1.jpg', formula: 'n = 1 / sin c', trivia: 'Konsep ini membolehkan gentian optik berfungsi untuk membawa internet laju ke rumah anda!' },
+                { id: 'depth', image: 'https://i.postimg.cc/bd85jWHY/rajah-444.jpg', formula: 'n = H / h', trivia: 'Inilah sebabnya mengapa kolam renang kelihatan lebih cetek daripada yang sebenarnya!' },
+                { id: 'frequency', image: 'https://i.postimg.cc/pyxSt4Y2/rajah-5.jpg', formula: 'f₁ = f₂', trivia: 'Walaupun laju cahaya berubah, frekuensinya (warnanya) tetap sama!' }
+            ];
+
+            const dropZonesContainer = document.getElementById('drop-zones-container');
+            const draggableItemsContainer = document.getElementById('draggable-items-container');
+            const feedbackText = document.getElementById('feedback-text');
+            const resetGameBtn = document.getElementById('reset-game-btn');
+            let correctDrops = 0;
+            
+            function shuffleArray(array) {
+                for (let i = array.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [array[i], array[j]] = [array[j], array[i]];
+                }
+                return array;
+            }
+
+            function setupGame() {
+                dropZonesContainer.innerHTML = '';
+                draggableItemsContainer.innerHTML = '';
+                feedbackText.innerHTML = 'Padankan formula yang betul!';
+                resetGameBtn.classList.add('hidden');
+                correctDrops = 0;
+
+                const shuffledDraggables = shuffleArray([...gameData]);
+
+                gameData.forEach(item => {
+                    // Create drop zones
+                    const dropZoneEl = document.createElement('div');
+                    dropZoneEl.innerHTML = `
+                        <div class="mb-2 h-24 flex items-center justify-center bg-white rounded-lg p-2 border border-gray-300 shadow-sm"><img src="${item.image}" alt="Rajah Formula ${item.id}" class="max-h-full max-w-full"></div>
+                        <div class="drop-zone w-full rounded-lg" data-id="${item.id}"></div>
+                    `;
+                    dropZonesContainer.appendChild(dropZoneEl);
+
+                    // Create draggable items from shuffled array
+                     const draggable = shuffledDraggables[gameData.indexOf(item)];
+                     const draggableEl = document.createElement('div');
+                     draggableEl.id = draggable.id;
+                     draggableEl.className = 'draggable bg-white p-4 rounded-lg shadow-md border-2 border-pink-200 text-center font-bold text-pink-700';
+                     draggableEl.textContent = draggable.formula;
+                     draggableEl.draggable = true;
+                     draggableItemsContainer.appendChild(draggableEl);
+                });
+                
+                addDragDropListeners();
+            }
+
+            function addDragDropListeners() {
+                const draggables = document.querySelectorAll('.draggable');
+                const dropZones = document.querySelectorAll('.drop-zone');
+
+                draggables.forEach(draggable => {
+                    draggable.addEventListener('dragstart', () => {
+                        draggable.classList.add('dragging');
+                    });
+                    draggable.addEventListener('dragend', () => {
+                        draggable.classList.remove('dragging');
+                    });
+                });
+
+                dropZones.forEach(zone => {
+                    zone.addEventListener('dragover', e => {
+                        e.preventDefault();
+                        if (!zone.classList.contains('correct')) {
+                           zone.classList.add('drag-over');
+                        }
+                    });
+                    zone.addEventListener('dragleave', () => {
+                        zone.classList.remove('drag-over');
+                    });
+                    zone.addEventListener('drop', e => {
+                        e.preventDefault();
+                        zone.classList.remove('drag-over');
+                        const draggingEl = document.querySelector('.dragging');
+                        if (draggingEl && zone.dataset.id === draggingEl.id && !zone.hasChildNodes()) {
+                            // Jawapan Betul
+                            zone.appendChild(draggingEl);
+                            draggingEl.classList.add('dropped');
+                            draggingEl.draggable = false;
+                            zone.classList.add('correct');
+                            
+                            const matchedData = gameData.find(item => item.id === zone.dataset.id);
+                            feedbackText.innerHTML = `<span class="text-green-600">Betul!</span> <p class="text-base font-normal mt-2">${matchedData.trivia}</p>`;
+                            launchConfetti();
+                            correctDrops++;
+                            if (correctDrops === gameData.length) {
+                                feedbackText.innerHTML = '<span class="text-2xl comic-font text-pink-600">Tahniah, anda hebat! Semua formula berjaya dipadankan! 🎉</span>';
+                                resetGameBtn.classList.remove('hidden');
+                            }
+
+                        } else if(draggingEl) {
+                            // Jawapan Salah
+                            feedbackText.innerHTML = '<span class="text-red-500">Oops, bukan di situ. Cuba lagi!</span>';
+                             setTimeout(() => {
+                                if(correctDrops < gameData.length) feedbackText.innerHTML = 'Padankan formula yang betul!';
+                            }, 2000);
+                        }
+                    });
+                });
+            }
+            
+            resetGameBtn.addEventListener('click', setupGame);
+            
+            // Initial game setup
+            setupGame();
+
+
+            // --- Logik Kuiz ---
+            const questions = [
+                {
+                    question: `
+                        <p class="mb-4">Rajah di bawah menunjukkan satu sinar cahaya merambat dari udara ke dalam blok kaca. Berapakah indeks biasan bagi blok kaca itu?</p>
+                        <img src="https://i.postimg.cc/5t8RKxMy/soalan-1.jpg" alt="Rajah Sinar Pembiasan Soalan 1" class="mx-auto my-4 rounded-md border-2 border-gray-300">
+                    `,
+                    options: ["1.33", "1.50", "1.73", "2.42"],
+                    answer: "2.42"
+                },
+                {
+                    question: "Pembiasan cahaya berlaku kerana perubahan...",
+                    options: ["Warna cahaya", "Kecerahan cahaya", "Laju cahaya", "Frekuensi cahaya"],
+                    answer: "Laju cahaya"
+                },
+                {
+                    question: "Apabila cahaya bergerak dari medium kurang tumpat ke medium lebih tumpat, ia akan terbias...",
+                    options: ["Mendekati garis normal", "Menjauhi garis normal", "Selari dengan garis normal", "Tidak terbias"],
+                    answer: "Mendekati garis normal"
+                },
+                {
+                    question: `
+                        <p class="mb-4">Rajah di bawah menunjukkan beberapa formula. Yang manakah definisi ASAS bagi indeks biasan (n)?</p>
+                        <img src="https://i.postimg.cc/JhJzTBn2/formula-indeks-biasan.jpg" alt="Rujukan Formula Kuiz" class="mx-auto my-4 rounded-md border-2 border-gray-300">
+                    `,
+                    options: ["Formula A", "Formula B", "Formula C", "Formula D"],
+                    answer: "Formula C"
+                },
+                {
+                    question: "Apakah unit bagi indeks biasan?",
+                    options: ["meter", "darjah", "m/s", "Tiada unit"],
+                    answer: "Tiada unit"
+                },
+                {
+                    question: "Formula bagi Hukum Snell ialah...",
+                    options: ["n = sin r / sin i", "n₁ sin i = n₂ sin r", "n₁ sin r = n₂ sin i", "i = r"],
+                    answer: "n₁ sin i = n₂ sin r"
+                },
+                {
+                    question: "Satu sinar cahaya bergerak dari udara (n=1.0) ke dalam kaca (n=1.5) pada sudut tuju 30°. Apakah yang akan berlaku kepada laju cahaya?",
+                    options: ["Bertambah", "Berkurang", "Tidak berubah", "Menjadi sifar"],
+                    answer: "Berkurang"
+                },
+                {
+                    question: "Antara berikut, yang manakah medium paling tumpat secara optik?",
+                    options: ["Udara (n=1.00)", "Air (n=1.33)", "Berlian (n=2.42)", "Kaca (n=1.52)"],
+                    answer: "Berlian (n=2.42)"
+                },
+                {
+                    question: "Fenomena 'dalam ketara' (apparent depth) menyebabkan dasar kolam renang kelihatan...",
+                    options: ["Lebih dalam daripada kedalaman sebenar", "Sama dengan kedalaman sebenar", "Lebih cetek daripada kedalaman sebenar", "Hilang dari pandangan"],
+                    answer: "Lebih cetek daripada kedalaman sebenar"
+                },
+                {
+                    question: "Pantulan dalam penuh hanya boleh berlaku apabila cahaya bergerak dari medium...",
+                    options: ["Kurang tumpat ke lebih tumpat", "Lebih tumpat ke kurang tumpat", "Gas ke cecair", "Pepejal ke gas"],
+                    answer: "Lebih tumpat ke kurang tumpat"
+                }
+            ];
+
+            const quizStart = document.getElementById('quiz-start');
+            const quizBox = document.getElementById('quiz-box');
+            const studentNameInput = document.getElementById('student-name');
+            const nameError = document.getElementById('name-error');
+            const startQuizBtn = document.getElementById('start-quiz-btn');
+            const questionNumber = document.getElementById('question-number');
+            const questionText = document.getElementById('question-text');
+            const optionsContainer = document.getElementById('options-container');
+            const nextBtn = document.getElementById('next-btn');
+            const progressBar = document.getElementById('progress-bar');
+            const resultContainer = document.getElementById('result-container');
+            
+            let currentQuestionIndex = 0;
+            let userAnswers = [];
+            let studentName = "";
+
+            startQuizBtn.addEventListener('click', () => {
+                studentName = studentNameInput.value.trim();
+                if (studentName === "") {
+                    nameError.classList.remove('hidden');
+                } else {
+                    nameError.classList.add('hidden');
+                    quizStart.classList.add('hidden');
+                    quizBox.classList.remove('hidden');
+                    loadQuestion();
+                }
+            });
+
+            function loadQuestion() {
+                const currentQuestion = questions[currentQuestionIndex];
+                questionNumber.textContent = currentQuestionIndex + 1;
+                questionText.innerHTML = currentQuestion.question; // Guna innerHTML untuk memaparkan imej
+                optionsContainer.innerHTML = '';
+
+                currentQuestion.options.forEach((option, index) => {
+                    const optionLabel = String.fromCharCode(65 + index); // Menghasilkan A, B, C, D
+                    const optionElement = document.createElement('div');
+                    optionElement.innerHTML = `
+                        <label class="flex items-center p-4 border-2 border-blue-200 rounded-lg cursor-pointer hover:bg-pink-100 transition-colors duration-200">
+                            <input type="radio" name="option" value="${option}" class="h-5 w-5 text-pink-600 focus:ring-pink-500">
+                            <span class="ml-4 text-lg"><b class="mr-2">${optionLabel}.</b> ${option}</span>
+                        </label>
+                    `;
+                    optionsContainer.appendChild(optionElement);
+                });
+                progressBar.style.width = `${((currentQuestionIndex + 1) / questions.length) * 100}%`;
+                nextBtn.textContent = (currentQuestionIndex === questions.length - 1) ? 'Hantar Jawapan' : 'Seterusnya';
+            }
+            
+            nextBtn.addEventListener('click', () => {
+                const selectedOption = document.querySelector('input[name="option"]:checked');
+                if (!selectedOption) {
+                    alert('Sila pilih satu jawapan!');
+                    return;
+                }
+                
+                userAnswers.push(selectedOption.value);
+                currentQuestionIndex++;
+                
+                if (currentQuestionIndex < questions.length) {
+                    loadQuestion();
+                } else {
+                    showResults();
+                }
+            });
+            
+            function showResults() {
+                quizBox.classList.add('hidden');
+                resultContainer.classList.remove('hidden');
+                
+                let score = 0;
+                userAnswers.forEach((answer, index) => {
+                    if (answer === questions[index].answer) {
+                        score++;
+                    }
+                });
+
+                document.getElementById('score').textContent = `${score} / ${questions.length}`;
+                
+                const resultMessage = document.getElementById('result-message');
+                const certificateLink = document.getElementById('certificate-link');
+
+                if (score >= 8) { // 80% ke atas
+                    resultMessage.textContent = "Cemerlang! Usaha yang hebat!";
+                    resultMessage.className = "text-lg mb-6 text-green-600 font-semibold";
+                    certificateLink.classList.remove('hidden');
+                    launchConfetti();
+                } else if (score >= 5) { // 50-70%
+                    resultMessage.textContent = "Bagus! Teruskan usaha anda!";
+                     resultMessage.className = "text-lg mb-6 text-blue-600 font-semibold";
+                    certificateLink.classList.add('hidden');
+                } else {
+                    resultMessage.textContent = "Jangan putus asa! Cuba lagi untuk lebih faham.";
+                     resultMessage.className = "text-lg mb-6 text-red-600 font-semibold";
+                    certificateLink.classList.add('hidden');
+                }
+                
+                saveRanking(studentName, score);
+            }
+
+            document.getElementById('retry-btn').addEventListener('click', () => {
+                currentQuestionIndex = 0;
+                userAnswers = [];
+                resultContainer.classList.add('hidden');
+                quizStart.classList.remove('hidden');
+                studentNameInput.value = ""; // Kosongkan nama
+                quizBox.classList.add('hidden');
+            });
+
+            // --- Logik Konfeti ---
+            function launchConfetti() {
+                const confettiContainer = document.getElementById('confetti-container');
+                const colors = ['#a5f3fc', '#f9a8d4', '#67e8f9', '#f472b6', '#ffffff'];
+                for (let i = 0; i < 150; i++) {
+                    const confetti = document.createElement('div');
+                    confetti.classList.add('confetti');
+                    confetti.style.left = `${Math.random() * 100}vw`;
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDelay = `${Math.random() * 2}s`;
+                    confetti.style.width = `${Math.random() * 10 + 5}px`;
+                    confetti.style.height = confetti.style.width;
+                    confetti.style.borderRadius = `${Math.random() > 0.5 ? '50%' : '0'}`;
+                    confettiContainer.appendChild(confetti);
+                }
+                setTimeout(() => {
+                    confettiContainer.innerHTML = '';
+                }, 5000);
+            }
+
+            // --- Logik Sijil ---
+            const viewCertBtn = document.getElementById('view-certificate-btn');
+            const certModal = document.getElementById('certificate-modal');
+            const closeCertBtn = document.getElementById('close-certificate-btn');
+            const printCertBtn = document.getElementById('print-certificate-btn');
+
+            viewCertBtn.addEventListener('click', () => {
+                document.getElementById('cert-student-name').textContent = studentName;
+                document.getElementById('cert-score').textContent = document.getElementById('score').textContent;
+                document.getElementById('cert-date').textContent = new Date().toLocaleDateString('ms-MY', { year: 'numeric', month: 'long', day: 'numeric' });
+                certModal.classList.remove('hidden');
+            });
+
+            closeCertBtn.addEventListener('click', () => {
+                certModal.classList.add('hidden');
+            });
+            
+            printCertBtn.addEventListener('click', () => {
+                window.print();
+            });
+
+            // --- Logik Ranking ---
+            const rankingTable = document.getElementById('ranking-table');
+            const noRankingMsg = document.getElementById('no-ranking');
+            
+            function saveRanking(name, score) {
+                let rankings = JSON.parse(localStorage.getItem('physicsQuizRankings')) || [];
+                rankings.push({ name, score });
+                // Sort by score descending
+                rankings.sort((a, b) => b.score - a.score);
+                // Keep top 10 only
+                rankings = rankings.slice(0, 10);
+                localStorage.setItem('physicsQuizRankings', JSON.stringify(rankings));
+            }
+            
+            function loadRanking() {
+                let rankings = JSON.parse(localStorage.getItem('physicsQuizRankings')) || [];
+                rankingTable.innerHTML = '';
+                if (rankings.length === 0) {
+                    noRankingMsg.classList.remove('hidden');
+                } else {
+                    noRankingMsg.classList.add('hidden');
+                    rankings.forEach((entry, index) => {
+                        const row = document.createElement('tr');
+                        row.className = "border-b border-blue-200 hover:bg-pink-50";
+                        row.innerHTML = `
+                            <td class="p-3 font-semibold">${index + 1}</td>
+                            <td class="p-3">${entry.name}</td>
+                            <td class="p-3 font-bold text-pink-600">${entry.score} / ${questions.length}</td>
+                        `;
+                        rankingTable.appendChild(row);
+                    });
+                }
+            }
+
+            document.getElementById('clear-ranking-btn').addEventListener('click', () => {
+                if (confirm('Anda pasti ingin memadam semua rekod markah?')) {
+                    localStorage.removeItem('physicsQuizRankings');
+                    loadRanking();
+                }
+            });
+
+        });
+    </script>
+
+</body>
+</html>
+
+
+
